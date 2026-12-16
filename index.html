@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Thông tin thiết bị y tế</title>
+<!--
+  Trang hien thi tinh cho ma QR dan tren thiet bi (phan mem Quan ly thiet bi y te).
+  Toan bo thong tin nam trong phan sau dau # cua duong link (JSON nen zlib, base64url).
+  Phan sau dau # khong bao gio duoc gui len may chu: trang khong luu va khong gui du lieu.
+-->
+<style>
+  :root {
+    --nen: #f2f5f9; --the: #ffffff; --chu: #101828; --phu: #5b6475; --vien: #e3e8ef;
+    --xanh: #0f4c81; --xanh-nhat: #e8f1fb;
+    --do: #b42318; --do-nen: #fdecea; --cam: #b54708; --cam-nen: #fff1e0;
+    --vang: #8a6100; --vang-nen: #fff8db; --luc: #067647; --luc-nen: #e7f6ec;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --nen: #0f141b; --the: #18202a; --chu: #edf1f6; --phu: #9aa4b2; --vien: #2a3441;
+      --xanh: #7fb6ee; --xanh-nhat: #1b2a3b;
+      --do: #ff8a80; --do-nen: #3a1d1d; --cam: #ffb36b; --cam-nen: #3a2a17;
+      --vang: #f0cf63; --vang-nen: #352f16; --luc: #6fd39a; --luc-nen: #173225;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--nen); color: var(--chu);
+         font: 16px/1.5 -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+  .khung { max-width: 640px; margin: 0 auto; padding: 16px 16px 32px; }
+  .dau { background: var(--xanh); color: #fff; border-radius: 16px; padding: 18px 18px 16px; }
+  @media (prefers-color-scheme: dark) { .dau { background: #163a5f; } }
+  .dv { font-size: 13px; opacity: .85; display: flex; align-items: center; gap: 8px; }
+  .dv svg { flex: none; }
+  h1 { font-size: 22px; line-height: 1.3; margin: 8px 0 10px; }
+  .hang-nho { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .chip { display: inline-block; font-size: 13px; font-weight: 600; padding: 3px 10px; border-radius: 999px;
+          background: rgba(255,255,255,.18); color: #fff; }
+  .chip.ma { font-family: ui-monospace, Menlo, Consolas, monospace; letter-spacing: .3px; }
+  .o-han { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 12px; }
+  @media (min-width: 520px) { .o-han { grid-template-columns: 1fr 1fr; } }
+  .han { border-radius: 14px; padding: 14px 16px; border: 1px solid var(--vien); background: var(--the); }
+  .han .nhan { font-size: 13px; color: var(--phu); font-weight: 600; }
+  .han .tt { font-size: 20px; font-weight: 700; margin: 2px 0; }
+  .han .ngay { font-size: 14px; color: var(--phu); }
+  .han.qua { background: var(--do-nen); border-color: transparent; } .han.qua .tt { color: var(--do); }
+  .han.den { background: var(--cam-nen); border-color: transparent; } .han.den .tt { color: var(--cam); }
+  .han.sap { background: var(--vang-nen); border-color: transparent; } .han.sap .tt { color: var(--vang); }
+  .han.tot { background: var(--luc-nen); border-color: transparent; } .han.tot .tt { color: var(--luc); }
+  .the { background: var(--the); border: 1px solid var(--vien); border-radius: 14px; margin-top: 12px; overflow: hidden; }
+  .the h2 { font-size: 14px; margin: 0; padding: 12px 16px; color: var(--xanh); background: var(--xanh-nhat);
+            text-transform: uppercase; letter-spacing: .4px; }
+  dl { margin: 0; padding: 4px 16px 8px; }
+  .dong { display: grid; grid-template-columns: 42% 1fr; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--vien); }
+  .dong:last-child { border-bottom: 0; }
+  dt { color: var(--phu); font-size: 14px; }
+  dd { margin: 0; font-weight: 500; overflow-wrap: anywhere; }
+  .rr { display: inline-block; font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 6px; margin-left: 6px; color: #fff; }
+  .nut { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 10px;
+         padding: 13px 16px; border-radius: 12px; font-weight: 600; text-decoration: none; font-size: 15px; }
+  .nut.chinh { background: var(--xanh); color: #fff; }
+  @media (prefers-color-scheme: dark) { .nut.chinh { background: #2563a8; } }
+  .nut.phu { background: var(--the); color: var(--xanh); border: 1px solid var(--vien); }
+  .ghi-chu { font-size: 13px; color: var(--phu); margin-top: 16px; text-align: center; }
+  .loi { background: var(--the); border: 1px solid var(--vien); border-radius: 14px; padding: 20px; margin-top: 12px; }
+  .an { display: none; }
+</style>
+</head>
+<body>
+<main class="khung">
+  <section class="dau">
+    <div class="dv">
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" fill="#fff" opacity=".25"/><path d="M10 6h4v4h4v4h-4v4h-4v-4H6v-4h4z" fill="#fff"/></svg>
+      <span id="donVi">Thiết bị y tế</span>
+    </div>
+    <h1 id="ten">Thông tin thiết bị y tế</h1>
+    <div class="hang-nho">
+      <span class="chip ma an" id="ma"></span>
+      <span class="chip an" id="tinhTrang"></span>
+    </div>
+  </section>
+
+  <div id="loi" class="loi an"></div>
+
+  <div id="noiDung" class="an">
+    <div class="o-han" id="oHan"></div>
+    <section class="the"><h2>Nguồn gốc xuất xứ</h2><dl id="nguonGoc"></dl></section>
+    <section class="the"><h2>Thông tin quản lý</h2><dl id="quanLy"></dl></section>
+    <div id="cacNut"></div>
+    <p class="ghi-chu" id="ghiChu"></p>
+  </div>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var MAU_RR = { A: "#12b76a", B: "#2e90fa", C: "#f79009", D: "#f04438" };
+
+  function baoLoi(thongDiep) {
+    $("loi").textContent = thongDiep;
+    $("loi").classList.remove("an");
+  }
+
+  function base64UrlSangByte(s) {
+    s = s.replace(/-/g, "+").replace(/_/g, "/");
+    while (s.length % 4) s += "=";
+    var nhiPhan = atob(s), b = new Uint8Array(nhiPhan.length);
+    for (var i = 0; i < nhiPhan.length; i++) b[i] = nhiPhan.charCodeAt(i);
+    return b;
+  }
+
+  // Giai nen zlib: dung DecompressionStream cua trinh duyet, may cu thi tai thu vien pako
+  function giaiNen(bytes) {
+    if (window.DecompressionStream) {
+      var luong = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate"));
+      return new Response(luong).text();
+    }
+    return new Promise(function (xong, hong) {
+      var sc = document.createElement("script");
+      sc.src = "https://cdnjs.cloudflare.com/ajax/libs/pako/2.1.0/pako.min.js";
+      sc.onload = function () { try { xong(window.pako.inflate(bytes, { to: "string" })); } catch (e) { hong(e); } };
+      sc.onerror = function () { hong(new Error("Không tải được thư viện giải nén")); };
+      document.head.appendChild(sc);
+    });
+  }
+
+  function ngayVN(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || "");
+    return m ? m[3] + "/" + m[2] + "/" + m[1] : (iso || "");
+  }
+
+  function soNgayDen(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || "");
+    if (!m) return null;
+    var han = Date.UTC(+m[1], +m[2] - 1, +m[3]);
+    var n = new Date(), nay = Date.UTC(n.getFullYear(), n.getMonth(), n.getDate());
+    return Math.round((han - nay) / 86400000);
+  }
+
+  function oHan(nhan, iso, phu) {
+    var d = soNgayDen(iso), kieu = "", tt = "Chưa đặt lịch";
+    if (d !== null) {
+      if (d < 0) { kieu = "qua"; tt = "Quá hạn " + (-d) + " ngày"; }
+      else if (d === 0) { kieu = "den"; tt = "Đến hạn hôm nay"; }
+      else if (d <= 7) { kieu = "sap"; tt = "Còn " + d + " ngày"; }
+      else { kieu = "tot"; tt = "Còn " + d + " ngày"; }
+    }
+    var o = document.createElement("div");
+    o.className = "han " + kieu;
+    [["nhan", nhan], ["tt", tt], ["ngay", (iso ? "Hạn: " + ngayVN(iso) : "") + (phu ? (iso ? " · " : "") + phu : "")]]
+      .forEach(function (p) { var e = document.createElement("div"); e.className = p[0]; e.textContent = p[1]; o.appendChild(e); });
+    $("oHan").appendChild(o);
+  }
+
+  function dong(dl, nhan, giaTri, themNode) {
+    if (!giaTri && !themNode) return;
+    var d = document.createElement("div"); d.className = "dong";
+    var t = document.createElement("dt"); t.textContent = nhan;
+    var v = document.createElement("dd"); v.textContent = giaTri || "";
+    if (themNode) v.appendChild(themNode);
+    d.appendChild(t); d.appendChild(v); dl.appendChild(d);
+  }
+
+  function nut(href, chu, kieu) {
+    var a = document.createElement("a");
+    a.href = href; a.textContent = chu; a.className = "nut " + kieu;
+    a.target = "_blank"; a.rel = "noopener noreferrer";
+    $("cacNut").appendChild(a);
+  }
+
+  function hienThi(t) {
+    document.title = (t.ma ? t.ma + " – " : "") + (t.ten || "Thiết bị y tế");
+    if (t.dv) $("donVi").textContent = t.dv;
+    $("ten").textContent = t.ten || "Thiết bị y tế";
+    if (t.ma) { $("ma").textContent = t.ma; $("ma").classList.remove("an"); }
+    if (t.tt) { $("tinhTrang").textContent = t.tt; $("tinhTrang").classList.remove("an"); }
+
+    oHan("Bảo trì, bảo dưỡng", t.bt, t.ck ? "chu kỳ " + t.ck + " tháng" : "");
+    if (t.pkd || t.kd) oHan("Kiểm định (TT 05/2022/TT-BYT)", t.kd, t.kd ? "" : "Thuộc danh mục phải kiểm định");
+
+    var ng = $("nguonGoc");
+    dong(ng, "Hãng sản xuất", t.hang);
+    dong(ng, "Nước sản xuất", t.nuoc);
+    dong(ng, "Model", t.model);
+    dong(ng, "Số serial", t.serial);
+    dong(ng, "Năm sản xuất", t.nsx);
+    dong(ng, "Số lưu hành", t.slh);
+    dong(ng, "Nhà cung cấp", t.ncc);
+    if (!ng.children.length) dong(ng, "Ghi chú", "Chưa có thông tin nguồn gốc");
+
+    var ql = $("quanLy"), rr = null;
+    if (t.rr) {
+      rr = document.createElement("span"); rr.className = "rr"; rr.textContent = "Loại " + t.rr;
+      rr.style.background = MAU_RR[t.rr] || "#98a2b3";
+    }
+    dong(ql, "Loại thiết bị", t.loai, rr);
+    dong(ql, "Khoa/phòng", t.khoa);
+    dong(ql, "Số lượng", t.sl ? t.sl + (t.dvt ? " " + t.dvt : "") : "");
+    dong(ql, "Ngày nhập", ngayVN(t.nhap));
+    dong(ql, "Năm sử dụng", t.nsd);
+    dong(ql, "Bảo hành đến", ngayVN(t.bh));
+    dong(ql, "Bảo dưỡng gần nhất", ngayVN(t.btg));
+
+    if (/^https?:\/\//i.test(t.lk || "")) nut(t.lk, "Xem trang sản phẩm của hãng", "chinh");
+    var tuKhoa = ((t.hang || "") + " " + (t.model || "")).trim() || t.ten || "";
+    if (tuKhoa) nut("https://www.google.com/search?q=" + encodeURIComponent(tuKhoa), "Tìm sản phẩm trên mạng", t.lk ? "phu" : "chinh");
+
+    $("ghiChu").textContent = "Thông tin tại thời điểm in nhãn" + (t.in ? " " + ngayVN(t.in) : "") +
+      ". Tình trạng mới nhất xem trên phần mềm Quản lý thiết bị y tế hoặc liên hệ phòng Vật tư – Thiết bị y tế.";
+    $("noiDung").classList.remove("an");
+  }
+
+  var h = (location.hash || "").slice(1);
+  if (!h) { baoLoi("Trang này hiển thị thông tin thiết bị y tế khi quét mã QR dán trên thiết bị. Hãy dùng camera điện thoại quét nhãn QR."); return; }
+  if (h.charAt(0) !== "1") { baoLoi("Mã QR này được tạo bởi phiên bản phần mềm khác, trang không đọc được."); return; }
+  var bytes;
+  try { bytes = base64UrlSangByte(h.slice(1)); } catch (e) { baoLoi("Mã QR bị hỏng hoặc quét chưa đủ. Hãy quét lại."); return; }
+  giaiNen(bytes).then(function (chu) { hienThi(JSON.parse(chu)); })
+    .catch(function () { baoLoi("Không đọc được nội dung mã QR. Hãy quét lại, hoặc dùng ứng dụng quét QR khác."); });
+})();
+</script>
+</body>
+</html>
