@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Thông tin thiết bị y tế</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='.5' y='.5' width='31' height='31' rx='7' fill='%23fff' stroke='%23f3c1bc'/%3E%3Cpath d='M12.5 5.4h7v7.1h7.1v7h-7.1v7.1h-7v-7.1H5.4v-7h7.1z' fill='%23e02424'/%3E%3C/svg%3E">
 <!--
   Trang hien thi tinh cho ma QR dan tren thiet bi (phan mem Quan ly thiet bi y te).
   Toan bo thong tin nam trong phan sau dau # cua duong link (JSON nen zlib, base64url).
@@ -13,7 +14,7 @@
 <style>
   :root {
     --nen: #f2f5f9; --the: #ffffff; --chu: #101828; --phu: #5b6475; --vien: #e3e8ef;
-    --xanh: #0f4c81; --xanh-nhat: #e8f1fb;
+    --xanh: #175cd3; --xanh-nhat: #e8f1fd;
     --do: #b42318; --do-nen: #fdecea; --cam: #b54708; --cam-nen: #fff1e0;
     --vang: #8a6100; --vang-nen: #fff8db; --luc: #067647; --luc-nen: #e7f6ec;
   }
@@ -31,6 +32,7 @@
   .khung { max-width: 640px; margin: 0 auto; padding: 16px 16px 32px; }
   .dau { background: var(--xanh); color: #fff; border-radius: 16px; padding: 18px 18px 16px; }
   @media (prefers-color-scheme: dark) { .dau { background: #163a5f; } }
+  .xuat-xu { font-size: 14px; opacity: .92; margin: -4px 0 10px; }
   .dv { font-size: 13px; opacity: .85; display: flex; align-items: center; gap: 8px; }
   .dv svg { flex: none; }
   h1 { font-size: 22px; line-height: 1.3; margin: 8px 0 10px; }
@@ -71,10 +73,11 @@
 <main class="khung">
   <section class="dau">
     <div class="dv">
-      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" fill="#fff" opacity=".25"/><path d="M10 6h4v4h4v4h-4v4h-4v-4H6v-4h4z" fill="#fff"/></svg>
+      <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="7" fill="#fff"/><path d="M12.5 5.4h7v7.1h7.1v7h-7.1v7.1h-7v-7.1H5.4v-7h7.1z" fill="#e02424"/></svg>
       <span id="donVi">Thiết bị y tế</span>
     </div>
     <h1 id="ten">Thông tin thiết bị y tế</h1>
+    <div class="xuat-xu an" id="xuatXu"></div>
     <div class="hang-nho">
       <span class="chip ma an" id="ma"></span>
       <span class="chip an" id="tinhTrang"></span>
@@ -174,6 +177,8 @@
     document.title = (t.ma ? t.ma + " – " : "") + (t.ten || "Thiết bị y tế");
     if (t.dv) $("donVi").textContent = t.dv;
     $("ten").textContent = t.ten || "Thiết bị y tế";
+    var xx = [t.hang, t.nuoc, t.nsx ? "Năm sản xuất " + t.nsx : ""].filter(function (x) { return x; });
+    if (xx.length) { $("xuatXu").textContent = xx.join(" · "); $("xuatXu").classList.remove("an"); }
     if (t.ma) { $("ma").textContent = t.ma; $("ma").classList.remove("an"); }
     if (t.tt) { $("tinhTrang").textContent = t.tt; $("tinhTrang").classList.remove("an"); }
 
